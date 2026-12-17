@@ -20,8 +20,7 @@ client端: Typescript, Vuejs, Nuxt.js,
 ## 部屬環境
 
 ### server端:
-    - 21點等撲克牌對戰遊戲: Lambda + API Gateway
-    - 坦克車對戰: ECS Fargate + ALB
+EC2
 
 ### 資料庫
 DynamoDB
@@ -29,8 +28,11 @@ DynamoDB
 ### client端
     - S3 + CloudFront, Route 53, ACM
 
-### 管理
-IaC（CDK 或 SAM）管理
+### 部屬
+- github actions
+- docker
+- 
+
 
 
 
