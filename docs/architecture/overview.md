@@ -237,7 +237,7 @@ sequenceDiagram
 
 - **安全性**：使用 HTTPS、身分驗證、伺服端權限驗證、密鑰與環境變數管理。
 - **隱私**：僅收集首版必要的 Email、玩家 ID 與戰績；帳號刪除與資料保留機制仍待決策。
-- **效能**：PRD 預期建立／加入對戰等待最多 10 秒；實際同時線上人數未定。
+- **效能**：PRD 預期建立／加入對戰等待最多 10 秒；流量基準為平均同時在線 20 人、尖峰 100 人、突發 300 人，每位玩家每秒約 0.8 則訊息（見 [ADR-0004](../adr/0004-首版流量基準與即時通訊費用評估.md)）。
 - **成本**：月費目標約 20 美元；需對 EC2、資料庫、流量、廣告與日誌費用進行預算監控。
 - **部署**：前端與後端需有可重現的發布流程，並於開發第一天先部署 Walking Skeleton。
 - **監控**：至少記錄 API 錯誤、對戰失敗、部署版本與 AWS 費用；告警閾值待定。
@@ -256,7 +256,7 @@ sequenceDiagram
 | 21 點完整規則與結果判定 | 待 Design Doc 決定 | 遊戲引擎、狀態機與自動化測試 | — |
 | 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | [#12](https://github.com/liucheyu/my-mini-game-center/issues/12) |
 | 戰績保存範圍、帳號刪除與資料保留 | 待 Design Doc 決定 | 儲存欄位、API、隱私與成本 | — |
-| 同時線上人數與效能基準 | 評估中 | 部署規格、負載測試與成本 | [#3](https://github.com/liucheyu/my-mini-game-center/issues/3) |
+| 同時線上人數與效能基準 | 提議中（[ADR-0004](../adr/0004-首版流量基準與即時通訊費用評估.md)） | 部署規格、負載測試與成本 | [#3](https://github.com/liucheyu/my-mini-game-center/issues/3) |
 | 管理者上架／更新遊戲狀態的正式流程 | 待 Design Doc 決定 | 權限、審核與管理介面範圍 | — |
 | 前端渲染模式（Nuxt SSG／SSR）與 S3 靜態部署的相容性 | 評估中 | 前端部署方式、SEO、廣告審核 | [#8](https://github.com/liucheyu/my-mini-game-center/issues/8) |
 | IaC 工具（CDK／SAM／Terraform）與 CI/CD 部署流程 | 評估中 | Walking Skeleton、部署可重現性 | [#9](https://github.com/liucheyu/my-mini-game-center/issues/9) |
