@@ -2,7 +2,7 @@
 
 - **作者**：Cheyu Liu
 - **狀態**：Draft v0.1
-- **最後更新**：2026-12-20
+- **最後更新**：2026-12-20（未決議題表填入追蹤 Issue）
 - **相關需求**：[`docs/prd.md`](../prd.md)、[`docs/roadmap.md`](../roadmap.md)
 - **工作流程**：[`docs/workflow.md`](../workflow.md)
 
@@ -93,7 +93,7 @@ flowchart LR
     Game --> Dynamo
     Admin -->|部署／遊戲狀態管理 TBD| API
 
-    API -. 部署與執行 TBD .-> EC2[EC2 實例]
+    API -. 部署與執行 TBD #4 .-> EC2[EC2 實例]
 ```
 
 ## 4. 主要元件與職責
@@ -248,16 +248,19 @@ sequenceDiagram
 
 | 議題 | 目前狀態 | 決策影響 | 追蹤 Issue |
 | --- | --- | --- | --- |
-| 採用 EC2 + Go/Gin、Serverless 或其他部署模式 | 評估中 | 服務部署、成本、擴展與維運方式 | TBD |
-| DynamoDB 資料模型與分區鍵設計 | 評估中 | 玩家、對局、戰績的讀寫與一致性 | TBD |
-| Email／密碼與 Google 登入的正式整合方案 | 評估中 | 帳號流程、密碼處理與第三方身分驗證 | TBD |
-| WebSocket 部署方式與連線容量 | 評估中 | 即時對戰、斷線重連與 EC2／負載配置 | TBD |
-| 進行中對局與斷線恢復的保存策略 | 評估中 | 重啟、重連、資料一致性與使用者體驗 | TBD |
+| 採用 EC2 + Go/Gin、Serverless 或其他部署模式 | 評估中 | 服務部署、成本、擴展與維運方式 | [#4](https://github.com/liucheyu/my-mini-game-center/issues/4) |
+| DynamoDB 資料模型與分區鍵設計 | 評估中 | 玩家、對局、戰績的讀寫與一致性 | [#7](https://github.com/liucheyu/my-mini-game-center/issues/7) |
+| Email／密碼與 Google 登入的正式整合方案 | 評估中 | 帳號流程、密碼處理與第三方身分驗證 | [#10](https://github.com/liucheyu/my-mini-game-center/issues/10) |
+| WebSocket 部署方式與連線容量 | 評估中 | 即時對戰、斷線重連與 EC2／負載配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
+| 進行中對局與斷線恢復的保存策略 | 評估中 | 重啟、重連、資料一致性與使用者體驗 | [#6](https://github.com/liucheyu/my-mini-game-center/issues/6) |
 | 21 點完整規則與結果判定 | 待 Design Doc 決定 | 遊戲引擎、狀態機與自動化測試 | — |
-| 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | TBD |
+| 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | [#12](https://github.com/liucheyu/my-mini-game-center/issues/12) |
 | 戰績保存範圍、帳號刪除與資料保留 | 待 Design Doc 決定 | 儲存欄位、API、隱私與成本 | — |
-| 同時線上人數與效能基準 | 評估中 | 部署規格、負載測試與成本 | TBD |
+| 同時線上人數與效能基準 | 評估中 | 部署規格、負載測試與成本 | [#3](https://github.com/liucheyu/my-mini-game-center/issues/3) |
 | 管理者上架／更新遊戲狀態的正式流程 | 待 Design Doc 決定 | 權限、審核與管理介面範圍 | — |
+| 前端渲染模式（Nuxt SSG／SSR）與 S3 靜態部署的相容性 | 評估中 | 前端部署方式、SEO、廣告審核 | [#8](https://github.com/liucheyu/my-mini-game-center/issues/8) |
+| IaC 工具（CDK／SAM／Terraform）與 CI/CD 部署流程 | 評估中 | Walking Skeleton、部署可重現性 | [#9](https://github.com/liucheyu/my-mini-game-center/issues/9) |
+| 可觀測性與 AWS 費用監控 | 評估中 | 錯誤追蹤、告警閾值、預算控管 | [#11](https://github.com/liucheyu/my-mini-game-center/issues/11) |
 
 ## 10. 首版交付範圍
 
