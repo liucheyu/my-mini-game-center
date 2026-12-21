@@ -2,7 +2,7 @@
 
 - **作者**：Cheyu Liu
 - **狀態**：Draft v0.1
-- **最後更新**：2026-12-20（未決議題表填入追蹤 Issue）
+- **最後更新**：2026-12-21（依 ADR-0003 更新後端部署模式）
 - **相關需求**：[`docs/prd.md`](../prd.md)、[`docs/roadmap.md`](../roadmap.md)
 - **工作流程**：[`docs/workflow.md`](../workflow.md)
 
@@ -42,9 +42,9 @@
 | --- | --- | --- |
 | Web 前端 | TypeScript、Vue.js、Nuxt.js | 方向已列出；正式決策以 ADR 確認 |
 | 靜態部署 | S3、CloudFront、Route 53、ACM | 方向已列出；正式決策以 ADR 確認 |
-| API／遊戲服務 | Go、Gin、EC2 | 方向已列出；正式決策以 ADR 確認 |
+| API／遊戲服務 | Go、AWS Lambda（arm64）、API Gateway HTTP API | 提議中（[ADR-0003](../adr/0003-部署環境的選擇.md)、#4）；首版不使用 Gin |
 | 資料儲存 | DynamoDB | 方向已列出；正式決策以 ADR 確認 |
-| 即時通訊 | WebSocket／持續連線 | 初步方向，協定與部署方式待決策 |
+| 即時通訊 | API Gateway WebSocket API + Lambda | 部署方式依 ADR-0003；推播與訊息格式待 #5 決策 |
 | 帳號 | Email／密碼與 Google 登入 | MVP 候選方案；身分提供方式待決策 |
 | 部署／交付 | GitHub Actions、Docker | 方向已列出；正式流程待設計 |
 
@@ -68,8 +68,8 @@ flowchart LR
     end
 
     subgraph AWS[AWS 應用環境]
-        API[Go + Gin API 服務]
-        Realtime[即時對戰連線]
+        API[Go Lambda API 服務<br/>API Gateway HTTP API]
+        Realtime[即時對戰連線<br/>API Gateway WebSocket API]
         Game[21點遊戲引擎與對局狀態]
         Auth[認證服務／身分整合]
         Dynamo[(DynamoDB)]
@@ -93,7 +93,6 @@ flowchart LR
     Game --> Dynamo
     Admin -->|部署／遊戲狀態管理 TBD| API
 
-    API -. 部署與執行 TBD #4 .-> EC2[EC2 實例]
 ```
 
 ## 4. 主要元件與職責
@@ -102,7 +101,7 @@ flowchart LR
 | --- | --- | --- |
 | Nuxt Web App | 遊戲廳瀏覽、登入狀態、21 點操作介面、廣告版位呈現 | 權威遊戲規則與帳號密碼儲存 |
 | S3／CloudFront | 提供前端資產、路由與 CDN 快取 | 動態 API、對局運算 |
-| Go／Gin API | 遊戲目錄、帳號與戰績 API、對戰建立／加入入口、管理操作 | 不直接處理所有即時協定細節；實作依 ADR 確認 |
+| Go Lambda API | 遊戲目錄、帳號與戰績 API、對戰建立／加入入口、管理操作 | 不直接處理所有即時協定細節；實作依 ADR 確認 |
 | 認證元件 | Email／密碼與 Google 登入流程、登入狀態、受保護資源驗證 | 帳號刪除及進階帳號治理；首版仍待決策 |
 | 遊戲引擎／對局服務 | 維護 21 點對局生命週期、玩家動作、結果與斷線／離開規則入口 | 玩家社交、公頻與遊戲規則以外的平台功能 |
 | 即時連線元件 | 轉送對局狀態與玩家動作；初步方向為 WebSocket | 多款遊戲共用協定細節仍待 Design Doc 確認 |
@@ -119,7 +118,7 @@ sequenceDiagram
     actor Player as 玩家
     participant Web as Nuxt Web App
     participant CDN as S3 / CloudFront
-    participant API as Go + Gin API
+    participant API as Go Lambda API
     participant Store as DynamoDB
 
     Player->>CDN: 開啟遊戲廳
@@ -185,7 +184,7 @@ sequenceDiagram
     actor Player as 玩家
     participant Web as Nuxt Web App
     participant Auth as 身分驗證元件
-    participant API as Go + Gin API
+    participant API as Go Lambda API
     participant Store as DynamoDB
 
     Player->>Web: 選擇註冊或登入
@@ -238,7 +237,7 @@ sequenceDiagram
 - **安全性**：使用 HTTPS、身分驗證、伺服端權限驗證、密鑰與環境變數管理。
 - **隱私**：僅收集首版必要的 Email、玩家 ID 與戰績；帳號刪除與資料保留機制仍待決策。
 - **效能**：PRD 預期建立／加入對戰等待最多 10 秒；流量基準為平均同時在線 20 人、尖峰 100 人、突發 300 人，每位玩家每秒約 0.8 則訊息（見 [ADR-0004](../adr/0004-首版流量基準與即時通訊費用評估.md)）。
-- **成本**：月費目標約 20 美元；使用lambda+apl gateway可接受平均6人以內，EC2則最多開到t4g.small。需對 EC2、資料庫、流量、廣告與日誌費用進行預算監控。
+- **成本**：月費目標約 20 美元；首版採用 Lambda + API Gateway，可接受平均同時在線約 6 人以內，超過時依 [ADR-0003](../adr/0003-部署環境的選擇.md) 重新評估 EC2（最多開到 t4g.small）。需對 Lambda、API Gateway、資料庫、流量、廣告與日誌費用進行預算監控。
 - **部署**：前端與後端需有可重現的發布流程，並於開發第一天先部署 Walking Skeleton。
 - **監控**：至少記錄 API 錯誤、對戰失敗、部署版本與 AWS 費用；告警閾值待定。
 
@@ -248,10 +247,10 @@ sequenceDiagram
 
 | 議題 | 目前狀態 | 決策影響 | 追蹤 Issue |
 | --- | --- | --- | --- |
-| 採用 EC2 + Go/Gin、Serverless 或其他部署模式 | 評估中 | 服務部署、成本、擴展與維運方式 | [#4](https://github.com/liucheyu/my-mini-game-center/issues/4) |
+| 採用 EC2 + Go/Gin、Serverless 或其他部署模式 | 提議中（[ADR-0003](../adr/0003-部署環境的選擇.md)：Go + Lambda + API Gateway） | 服務部署、成本、擴展與維運方式 | [#4](https://github.com/liucheyu/my-mini-game-center/issues/4) |
 | DynamoDB 資料模型與分區鍵設計 | 評估中 | 玩家、對局、戰績的讀寫與一致性 | [#7](https://github.com/liucheyu/my-mini-game-center/issues/7) |
 | Email／密碼與 Google 登入的正式整合方案 | 評估中 | 帳號流程、密碼處理與第三方身分驗證 | [#10](https://github.com/liucheyu/my-mini-game-center/issues/10) |
-| WebSocket 部署方式與連線容量 | 評估中 | 即時對戰、斷線重連與 EC2／負載配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
+| WebSocket 部署方式與連線容量 | 評估中 | 即時對戰、斷線重連與 API Gateway WebSocket 配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
 | 進行中對局與斷線恢復的保存策略 | 評估中 | 重啟、重連、資料一致性與使用者體驗 | [#6](https://github.com/liucheyu/my-mini-game-center/issues/6) |
 | 21 點完整規則與結果判定 | 待 Design Doc 決定 | 遊戲引擎、狀態機與自動化測試 | — |
 | 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | [#12](https://github.com/liucheyu/my-mini-game-center/issues/12) |

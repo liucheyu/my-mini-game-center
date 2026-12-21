@@ -14,13 +14,13 @@
 剛開專案，文件整理中
 
 ## 技術線
-server端: Go, Gin
+server端: Go（AWS Lambda）
 client端: Typescript, Vuejs, Nuxt.js, 
 
 ## 部屬環境
 
 ### server端:
-EC2
+AWS Lambda + API Gateway（HTTP API、WebSocket API），見 [ADR-0003](docs/adr/0003-部署環境的選擇.md)
 
 ### 資料庫
 DynamoDB
