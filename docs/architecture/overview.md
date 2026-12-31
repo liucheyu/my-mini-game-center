@@ -2,7 +2,7 @@
 
 - **作者**：Cheyu Liu
 - **狀態**：Draft v0.1
-- **最後更新**：2026-12-31（依 ADR-0005 更新即時通訊方案）
+- **最後更新**：2026-12-31（依 ADR-0005、ADR-0006 更新即時通訊與對局狀態保存方案）
 - **相關需求**：[`docs/prd.md`](../prd.md)、[`docs/roadmap.md`](../roadmap.md)
 - **工作流程**：[`docs/workflow.md`](../workflow.md)
 
@@ -45,6 +45,7 @@
 | API／遊戲服務 | Go、AWS Lambda（arm64）、API Gateway HTTP API | 提議中（[ADR-0003](../adr/0003-部署環境的選擇.md)、#4）；首版不使用 Gin |
 | 資料儲存 | DynamoDB | 方向已列出；正式決策以 ADR 確認 |
 | 即時通訊 | API Gateway WebSocket API + Lambda | 提議中（[ADR-0005](../adr/0005-WebSocket方案的選擇.md)、#5）；單人與多人對局共用；訊息格式待 Design Doc 決定 |
+| 回合計時 | SQS 延遲訊息 + Lambda | 提議中（[ADR-0006](../adr/0006-對局狀態保存與斷線恢復.md)、#6）；用於回合逾時，以及機器人與莊家的逐步動作 |
 | 帳號 | Email／密碼與 Google 登入 | MVP 候選方案；身分提供方式待決策 |
 | 部署／交付 | GitHub Actions、Docker | 方向已列出；正式流程待設計 |
 
@@ -219,7 +220,7 @@ sequenceDiagram
 | 玩家身分識別 | 認證服務／資料儲存 | Email 與玩家 ID；密碼不得由遊戲業務服務直接管理或記錄 |
 | 玩家戰績 | DynamoDB | 尚未決定資料模型、保存期限與刪除流程 |
 | 遊戲目錄與狀態 | DynamoDB | 需區分可玩、尚未開放及遊戲內容 |
-| 進行中對局 | 暫存／持久化儲存 TBD | 斷線恢復與伺服器重啟策略待決策 |
+| 進行中對局 | DynamoDB（提議中，[ADR-0006](../adr/0006-對局狀態保存與斷線恢復.md)、#6） | 以 `version` 條件寫入避免覆蓋；重連時回傳目前牌局，並移除牌堆與莊家暗牌 |
 | 遊戲規則設定 | 於遊戲引擎／設定存放 TBD | 21 點細則尚未定案 |
 | 廣告設定 | 廣告服務／環境設定 TBD | 不得遮住操作且支援不可載入降級 |
 
@@ -251,7 +252,7 @@ sequenceDiagram
 | DynamoDB 資料模型與分區鍵設計 | 評估中 | 玩家、對局、戰績的讀寫與一致性 | [#7](https://github.com/liucheyu/my-mini-game-center/issues/7) |
 | Email／密碼與 Google 登入的正式整合方案 | 評估中 | 帳號流程、密碼處理與第三方身分驗證 | [#10](https://github.com/liucheyu/my-mini-game-center/issues/10) |
 | WebSocket 部署方式與連線容量 | 提議中（[ADR-0005](../adr/0005-WebSocket方案的選擇.md)：API Gateway WebSocket API + Lambda） | 即時對戰、斷線重連與 API Gateway WebSocket 配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
-| 進行中對局與斷線恢復的保存策略 | 評估中 | 重啟、重連、資料一致性與使用者體驗 | [#6](https://github.com/liucheyu/my-mini-game-center/issues/6) |
+| 進行中對局與斷線恢復的保存策略 | 提議中（[ADR-0006](../adr/0006-對局狀態保存與斷線恢復.md)：DynamoDB + `version` 條件寫入 + SQS 延遲訊息） | 重啟、重連、資料一致性與使用者體驗 | [#6](https://github.com/liucheyu/my-mini-game-center/issues/6) |
 | 21 點完整規則與結果判定 | 待 Design Doc 決定 | 遊戲引擎、狀態機與自動化測試 | — |
 | 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | [#12](https://github.com/liucheyu/my-mini-game-center/issues/12) |
 | 戰績保存範圍、帳號刪除與資料保留 | 待 Design Doc 決定 | 儲存欄位、API、隱私與成本 | — |
