@@ -2,7 +2,7 @@
 
 - **作者**：Cheyu Liu
 - **狀態**：Draft v0.1
-- **最後更新**：2026-12-21（依 ADR-0003 更新後端部署模式）
+- **最後更新**：2026-12-31（依 ADR-0005 更新即時通訊方案）
 - **相關需求**：[`docs/prd.md`](../prd.md)、[`docs/roadmap.md`](../roadmap.md)
 - **工作流程**：[`docs/workflow.md`](../workflow.md)
 
@@ -44,7 +44,7 @@
 | 靜態部署 | S3、CloudFront、Route 53、ACM | 方向已列出；正式決策以 ADR 確認 |
 | API／遊戲服務 | Go、AWS Lambda（arm64）、API Gateway HTTP API | 提議中（[ADR-0003](../adr/0003-部署環境的選擇.md)、#4）；首版不使用 Gin |
 | 資料儲存 | DynamoDB | 方向已列出；正式決策以 ADR 確認 |
-| 即時通訊 | API Gateway WebSocket API + Lambda | 部署方式依 ADR-0003；推播與訊息格式待 #5 決策 |
+| 即時通訊 | API Gateway WebSocket API + Lambda | 提議中（[ADR-0005](../adr/0005-WebSocket方案的選擇.md)、#5）；單人與多人對局共用；訊息格式待 Design Doc 決定 |
 | 帳號 | Email／密碼與 Google 登入 | MVP 候選方案；身分提供方式待決策 |
 | 部署／交付 | GitHub Actions、Docker | 方向已列出；正式流程待設計 |
 
@@ -104,7 +104,7 @@ flowchart LR
 | Go Lambda API | 遊戲目錄、帳號與戰績 API、對戰建立／加入入口、管理操作 | 不直接處理所有即時協定細節；實作依 ADR 確認 |
 | 認證元件 | Email／密碼與 Google 登入流程、登入狀態、受保護資源驗證 | 帳號刪除及進階帳號治理；首版仍待決策 |
 | 遊戲引擎／對局服務 | 維護 21 點對局生命週期、玩家動作、結果與斷線／離開規則入口 | 玩家社交、公頻與遊戲規則以外的平台功能 |
-| 即時連線元件 | 轉送對局狀態與玩家動作；初步方向為 WebSocket | 多款遊戲共用協定細節仍待 Design Doc 確認 |
+| 即時連線元件 | 接收玩家動作，並透過 API Gateway WebSocket API 逐一推播對局狀態給同桌玩家 | 多款遊戲共用協定細節仍待 Design Doc 確認 |
 | DynamoDB | 儲存遊戲目錄、帳號／玩家關聯、戰績及必要對局狀態 | 不承諾複雜交易或分析工作負載 |
 | 廣告服務 | 提供桌機、手機與場景切換廣告版位 | 廣告不可用時不得阻擋遊戲流程 |
 | 部署與 CI／CD | 建置、測試、發布前後端並部署到公開環境 | 暫不包含藍綠部署或多區域容災 |
@@ -250,7 +250,7 @@ sequenceDiagram
 | 採用 EC2 + Go/Gin、Serverless 或其他部署模式 | 提議中（[ADR-0003](../adr/0003-部署環境的選擇.md)：Go + Lambda + API Gateway） | 服務部署、成本、擴展與維運方式 | [#4](https://github.com/liucheyu/my-mini-game-center/issues/4) |
 | DynamoDB 資料模型與分區鍵設計 | 評估中 | 玩家、對局、戰績的讀寫與一致性 | [#7](https://github.com/liucheyu/my-mini-game-center/issues/7) |
 | Email／密碼與 Google 登入的正式整合方案 | 評估中 | 帳號流程、密碼處理與第三方身分驗證 | [#10](https://github.com/liucheyu/my-mini-game-center/issues/10) |
-| WebSocket 部署方式與連線容量 | 評估中 | 即時對戰、斷線重連與 API Gateway WebSocket 配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
+| WebSocket 部署方式與連線容量 | 提議中（[ADR-0005](../adr/0005-WebSocket方案的選擇.md)：API Gateway WebSocket API + Lambda） | 即時對戰、斷線重連與 API Gateway WebSocket 配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
 | 進行中對局與斷線恢復的保存策略 | 評估中 | 重啟、重連、資料一致性與使用者體驗 | [#6](https://github.com/liucheyu/my-mini-game-center/issues/6) |
 | 21 點完整規則與結果判定 | 待 Design Doc 決定 | 遊戲引擎、狀態機與自動化測試 | — |
 | 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | [#12](https://github.com/liucheyu/my-mini-game-center/issues/12) |
