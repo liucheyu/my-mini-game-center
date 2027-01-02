@@ -2,7 +2,7 @@
 
 - **作者**：Cheyu Liu
 - **狀態**：Draft v0.1
-- **最後更新**：2026-12-31（加入 21 點規則 Design Doc 草稿）
+- **最後更新**：2026-12-31（加入 21 點規則 Design Doc）
 - **相關需求**：[`docs/prd.md`](../prd.md)、[`docs/roadmap.md`](../roadmap.md)
 - **工作流程**：[`docs/workflow.md`](../workflow.md)
 
@@ -218,17 +218,17 @@ sequenceDiagram
 | 資料類型 | 初步儲存位置 | 首版注意事項 |
 | --- | --- | --- |
 | 玩家身分識別 | 認證服務／資料儲存 | Email 與玩家 ID；密碼不得由遊戲業務服務直接管理或記錄 |
-| 玩家戰績 | DynamoDB | 草稿：勝負統計長期保留，牌局明細保留 30 天（[21 點規則 Design Doc](001-blackjack-rules-design.md)）；資料模型待 #7，帳號刪除流程未定 |
+| 玩家戰績 | DynamoDB | 審閱中：勝負統計長期保留，牌局明細保留 30 天（[21 點規則 Design Doc](001-blackjack-rules-design.md)）；資料模型待 #7，帳號刪除流程未定 |
 | 遊戲目錄與狀態 | DynamoDB | 需區分可玩、尚未開放及遊戲內容 |
 | 進行中對局 | DynamoDB（提議中，[ADR-0006](../adr/0006-對局狀態保存與斷線恢復.md)、#6） | 以 `version` 條件寫入避免覆蓋；重連時回傳目前牌局，並移除牌堆與莊家暗牌 |
-| 遊戲規則設定 | 於遊戲引擎／設定存放 TBD | 21 點細則見 [21 點規則 Design Doc](001-blackjack-rules-design.md)（草稿） |
+| 遊戲規則設定 | 於遊戲引擎／設定存放 TBD | 21 點細則見 [21 點規則 Design Doc](001-blackjack-rules-design.md)（審閱中） |
 | 廣告設定 | 廣告服務／環境設定 TBD | 不得遮住操作且支援不可載入降級 |
 
 ## 7. 可靠性與錯誤處理
 
 - 前端與 API 應有明確的載入、錯誤與離線提示。
 - 廣告載入失敗不得阻擋遊戲廳或遊戲進入。
-- 異常斷線時，玩家應依 21 點規則繼續、判定結束或無法重新進入；詳細規則見 [21 點規則 Design Doc](001-blackjack-rules-design.md)（草稿）。
+- 異常斷線時，玩家應依 21 點規則繼續、判定結束或無法重新進入；詳細規則見 [21 點規則 Design Doc](001-blackjack-rules-design.md)（審閱中）。
 - 對局操作應由伺服端驗證，避免瀏覽器單方面修改對局結果。
 - API 與遊戲狀態更新需考慮重試與冪等性；具體實作在 Design Doc 與 data-flow 文件定案。
 - 首版優先建立可觀測性與錯誤紀錄，不承諾多區域高可用或完整 SLA。
@@ -253,9 +253,9 @@ sequenceDiagram
 | Email／密碼與 Google 登入的正式整合方案 | 評估中 | 帳號流程、密碼處理與第三方身分驗證 | [#10](https://github.com/liucheyu/my-mini-game-center/issues/10) |
 | WebSocket 部署方式與連線容量 | 提議中（[ADR-0005](../adr/0005-WebSocket方案的選擇.md)：API Gateway WebSocket API + Lambda） | 即時對戰、斷線重連與 API Gateway WebSocket 配置 | [#5](https://github.com/liucheyu/my-mini-game-center/issues/5) |
 | 進行中對局與斷線恢復的保存策略 | 提議中（[ADR-0006](../adr/0006-對局狀態保存與斷線恢復.md)：DynamoDB + `version` 條件寫入 + SQS 延遲訊息） | 重啟、重連、資料一致性與使用者體驗 | [#6](https://github.com/liucheyu/my-mini-game-center/issues/6) |
-| 21 點完整規則與結果判定 | 草稿待確認（[21 點規則 Design Doc](001-blackjack-rules-design.md)） | 遊戲引擎、狀態機與自動化測試 | — |
+| 21 點完整規則與結果判定 | 審閱中（[21 點規則 Design Doc](001-blackjack-rules-design.md)） | 遊戲引擎、狀態機與自動化測試 | — |
 | 廣告服務、版位與政策設定 | 評估中 | 前端版位、載入失敗降級與營運合規 | [#12](https://github.com/liucheyu/my-mini-game-center/issues/12) |
-| 戰績保存範圍、帳號刪除與資料保留 | 保存範圍與期限：草稿待確認（[21 點規則 Design Doc](001-blackjack-rules-design.md)）；帳號刪除流程：待 Design Doc 決定 | 儲存欄位、API、隱私與成本 | — |
+| 戰績保存範圍、帳號刪除與資料保留 | 保存範圍與期限：審閱中（[21 點規則 Design Doc](001-blackjack-rules-design.md)）；帳號刪除流程：待 Design Doc 決定 | 儲存欄位、API、隱私與成本 | — |
 | 同時線上人數與效能基準 | 提議中（[ADR-0004](../adr/0004-首版流量基準與即時通訊費用評估.md)） | 部署規格、負載測試與成本 | [#3](https://github.com/liucheyu/my-mini-game-center/issues/3) |
 | 管理者上架／更新遊戲狀態的正式流程 | 待 Design Doc 決定 | 權限、審核與管理介面範圍 | — |
 | 前端渲染模式（Nuxt SSG／SSR）與 S3 靜態部署的相容性 | 評估中 | 前端部署方式、SEO、廣告審核 | [#8](https://github.com/liucheyu/my-mini-game-center/issues/8) |
